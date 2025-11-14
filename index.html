@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daniel & Franzi Escapegame</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      color: #333;
+      overflow-x: hidden;
+      background-color: #dbf4f4;
+    }
+
+    #modelCanvas {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 80%;
+      z-index: 0;
+      pointer-events: all;
+    }
+
+    .bg {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2em;
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(#dbf4f4 0%, white 25%);
+      align-items: center;
+      margin-top: -30vh;
+      padding-bottom: 50px;
+
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 1);
+      padding: 1.5em 4em;
+      border-radius: 12px;
+      width: 700px;
+    }
+    .panel-top {
+      position: relative;
+      padding: 1.5em 4em 2.5em 4em;
+      border-radius: 23px;
+      box-shadow: #aec6c6 0px 72px 120px;
+    }
+    .panel-top::after {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: 20%;
+      transform: translateX(-50%) rotate(22deg) scale(2);
+      border-width: 0px 25px 50px 35px;
+      border-style: solid;
+      border-color: transparent transparent white transparent;
+      z-index: -1;
+    }
+
+    h1 {
+      font-size: 2em;
+      color: #222;
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #444;
+    }
+
+    button {
+      background: #ffb200;
+      border: none;
+      color: white;
+      font-size: 1em;
+      font-weight: bold;
+      padding: 0.6em 1.2em;
+      margin: 0.5em 0.5em 1em 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      width: 100%;
+    }
+
+    button:hover {
+      background: #e09b00;
+    }
+
+    .hint {
+      display: none;
+      margin-bottom: 0.4em;
+      padding-left: 1em;
+      border-left: 3px solid #ccc;
+      color: #333;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+  }
+
+    #fragenContainer {
+      display: block;
+      padding: 20px;
+      /* background: antiquewhite; */
+      border: 2px solid antiquewhite;
+      border-radius: 8px;
+      margin-top: 40px;
+    }
+
+    .divider {
+      border-bottom: 2px solid #faebd7;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .solution {
+      border: 2px solid #ffb200;
+      border-radius: 4px;
+      background: antiquewhite;
+      padding: 8px;
+    }
+
+    .vertical-line {
+      width: 2px;
+      height: 390px;
+      background: linear-gradient(360deg, transparent, #0000002e, transparent);
+      margin: -200px auto 20px auto;
+      z-index: -1;
+    }
+
+    .horizontal-line {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(270deg, transparent, #0000002e, transparent);
+      margin: -10px auto;
+      max-width: 900px;
+    }
+
+    #eqIcon {
+      display: flex;
+      gap: 2px;
+      align-items: flex-end;
+      height: 20px;
+      width: 20px;
+      margin-top: -7px;
+    }
+    #eqIcon .bar {
+      width: 3px;
+      background: white;
+      animation: eqAnim 0.8s infinite ease-in-out;
+      border-radius: 1px;
+      transform-origin: bottom;
+    }
+    #eqIcon .bar:nth-child(1) {
+      animation-delay: 0s;
+    }
+    #eqIcon .bar:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    #eqIcon .bar:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes eqAnim {
+      0%   { height: 4px; }
+      50%  { height: 16px; }
+      100% { height: 4px; }
+    }
+
+    /* Statisch (Muted) */
+    #eqIcon.muted .bar {
+      animation: none !important;
+      height: 4px !important;
+    }
+
+    #muteBtn {
+      width: 144px;
+      height: 45px;
+      border-radius: 45px;
+      position: fixed;
+      top: 20px;
+      right: 5%;
+      padding: 0.6em 1em;
+      z-index: 20;
+    }
+
+    #muteBtn p{
+      position: absolute;
+      top: -11px;
+      left: 50px;
+      text-align: left;
+      width: 100%;
+      color: black;
+      margin-left: -13px;
+      margin-top: 23px;
+    }
+
+
+    @media only screen and (max-width: 700px) {
+      .panel {
+          width: 100%;
+          padding: 1.5em;
+      }
+      .bg{
+            padding: 0 2.5em;
+            padding-bottom: 50px;
+      }
+      h1 {
+        font-size: 1.5em;
+      }
+    }
+
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+  <audio id="ambientAudio" loop autoplay>
+    <source src="assets/ambient.mp3" type="audio/mpeg">
+  </audio>
+  <button id="muteBtn">
+      <div id="eqIcon">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+      <p>Ton an/aus</p>
+  </button>
+
+
+
+  <canvas id="modelCanvas"></canvas>
+
+  <div class="bg">
+    <div class="panel panel-top">
+      <h1>Eine Botschaft an euch</h1>
+      <audio controls style="width:100%;">
+        <source src="assets/audio.mp3" type="audio/mpeg" >
+        Your browser does not support the audio element.
+      </audio>
+    </div>  
+    
+    <div class="vertical-line"></div>
+    <h1 style="margin-bottom: -10px;">Tipps</h1>
+    <p style="max-width: 700px; text-align: center;">Wenn ihr nicht weiter wisst findet ihr hier hilfreiche Tipps um das Spiel zu lösen,<br> oder falls es garnicht klappt auch die Antwort.
+      Viel Spaß!</p>
+
+    <div class="panel">
+      <h2>Erstes Rätsel</h2>
+      <button onclick="showHint(event, 'r1', 0)">Tipp anzeigen</button>
+      <div class="hint" id="r1_0">Schau dir die Muster genau an, findest du sie noch wo anders?</div>
+      <div class="hint" id="r1_1">Das Spiralmuster ist ein Punkt, die Schlangenlinie ein Strich. Kannst du damit die geheime Botschaft dekodieren?</div>
+      <div class="hint" id="r1_2">Die Muster sind ein Morsecode</div>
+      <div class="hint" id="r1_3">Du findest auf dem Wegweiser Hinweise zur richtigen Reihenfolge</div>
+      <div class="hint solution" id="r1_4"><span>Lösung: Der Code ist • – (A) – • – • (C) • • • • (H) – (T) = 8</span></div>
+    </div>
+
+    <div class="horizontal-line"></div>
+
+    <div class="panel">
+      <h2>Zweites Rätsel</h2>
+      <button onclick="showHint(event, 'r2', 0)">Tipp anzeigen</button>
+      <div class="hint" id="r2_0">Auf jeder Würfelseite befindet sich mindestens 1 Tier</div>
+      <div class="hint" id="r2_1">Eichhörnchen, Adler, Schaf, Storch, Birkhuhn, Fisch, Maus sind zu sehen</div>
+      <div class="hint solution" id="r2_2">Lösung: Ich weiß dass euch ein aufdringliches Schaf am Wohnmobil gerammt und ein Birkhuhn bei einer Wanderung angepickt hat. Damit kommt man auf die Zahl "5" ( 7 Tiere - 2 Angreifer ).</div>
+    </div>
+
+    <div class="horizontal-line"></div>
+
+    <div class="panel">
+      <h2>Drittes Rätsel</h2>
+      <button onclick="showHint(event, 'r3', 0)">Tipp anzeigen</button>
+      <div class="hint" id="r3_0">Wenn du die Schablone auf der Box richtig ausrichtest werden die Lücken sinnvoll gefüllt und eine der Lücken legt die letzte Zahl frei</div>
+      <div class="hint" id="r3_1">Die Schablone kann gedreht und auch gewendet werden, versuche es auch einmal mit der anderen Seite wenn du gerade nicht weiterkommst</div>
+      <div class="hint" id="r3_2">Schau dir die Seite mit dem Haus ganz genau an</div>
+      <div class="hint" id="r3_3">Der große Balken ist die Dachschräge des Hauses, die Kleineren sind die Strebe des Fensters, ein Teil der Bank vor dem Haus und die Bergsilhouette</div>
+      <div class="hint" id="r3_4">Die Zahl ist in der Lücke mit dem Dreieck</div>
+      <div class="hint solution" id="r3_5">Lösung: Am Berghang versteckt sich die dritte Codeziffer "7"</div>
+    </div>
+
+  </div>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+
+  const canvas = document.getElementById('modelCanvas');
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 1, 3);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.shadowMap.enabled = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.9;
+
+  // ⬇️ Environment: EXR HDRI
+  new EXRLoader().load('assets/qwantani_dawn_puresky_1k.exr', function (texture) {
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = texture;
+    scene.background = null; // oder texture für sichtbaren Hintergrund
+  });
+
+  // Licht
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbf4f4, 1.5);
+  hemiLight.position.set(0, 1, 0);
+  scene.add(hemiLight);
+
+  const frontLight = new THREE.DirectionalLight(0xdbf4f4, 1.2);
+  frontLight.position.set(0, 2, 5);
+  frontLight.target.position.set(0, 0, 0);
+  scene.add(frontLight);
+  scene.add(frontLight.target);
+
+  // Fake Shadow Plane
+  const shadowTexture = new THREE.TextureLoader().load('assets/fakeShadow.png');
+  const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.5, 2.5),
+    new THREE.MeshBasicMaterial({
+      map: shadowTexture,
+      transparent: true,
+      depthWrite: false
+    })
+  );
+  shadowPlane.rotation.x = -Math.PI / 2;
+  shadowPlane.position.y = -0.25;
+  scene.add(shadowPlane);
+
+  // OrbitControls
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.enableZoom = false;
+  controls.enablePan = false;
+
+  controls.minPolarAngle = 0.9; // untere Grenze der vertikalen Rotation (Z)
+  controls.maxPolarAngle = 1.5; // obere Grenze der vertikalen Rotation (Z)
+
+  // Model laden
+  let model;
+  const loader = new GLTFLoader();
+  loader.load('assets/model.gltf', function (gltf) {
+    model = gltf.scene;
+    model.scale.set(0.6, 0.6, 0.6);
+    model.position.set(0, 0.7, 0);
+    model.rotation.y = 2.5;
+    model.rotation.x = 0.25;
+ 
+    model.traverse(obj => {
+      if (obj.isMesh) {
+        obj.castShadow = false;
+        obj.receiveShadow = false;
+        if (obj.material && obj.material.envMapIntensity !== undefined) {
+          obj.material.envMapIntensity = 1;
+          obj.material.needsUpdate = true;
+        }
+      }
+    });
+    scene.add(model);
+  }, undefined, console.error);
+
+  // Auto-Rotation
+  let lastInteraction = Date.now();
+  let autoRotate = true;
+
+  function resetIdleTimer() {
+    lastInteraction = Date.now();
+    autoRotate = false;
+  }
+
+  controls.addEventListener('start', resetIdleTimer);
+  window.addEventListener('touchstart', resetIdleTimer);
+  window.addEventListener('mousedown', resetIdleTimer);
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (Date.now() - lastInteraction > 5000) autoRotate = true;
+    if (model && autoRotate) model.rotation.y += 0.0015;
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  animate();
+</script>
+
+  <script>
+    const ambientAudio = document.getElementById('ambientAudio');
+    ambientAudio.volume = 0.05;
+
+    const muteBtn = document.getElementById('muteBtn');
+    const eqIcon = document.getElementById('eqIcon');
+
+    muteBtn.addEventListener('click', () => {
+      ambientAudio.muted = !ambientAudio.muted;
+      eqIcon.classList.toggle('muted', ambientAudio.muted);
+    });
+
+
+    const currentHintIndex = {
+          r1: 0, r2: 0, r3: 0
+        };
+
+        function showHint(event, group, index) {
+          currentHintIndex[group] = index;
+          document.getElementById(`${group}_${index}`).style.display = 'block';
+
+          const next = document.getElementById(`${group}_${index + 1}`);
+          const nextNext = document.getElementById(`${group}_${index + 2}`);
+          const btn = event.target;
+
+          if (next) {
+            btn.textContent = nextNext ? 'Nächster Tipp' : 'Lösung anzeigen';
+            btn.setAttribute('onclick', `nextHint('${group}')`);
+          } else {
+            btn.disabled = true;
+          }
+        }
+
+        function nextHint(group) {
+          const i = ++currentHintIndex[group];
+          const hint = document.getElementById(`${group}_${i}`);
+
+          if (hint) {
+            hint.style.display = 'block';
+            const next = document.getElementById(`${group}_${i + 1}`);
+            if (!next) {
+              const btn = document.querySelector(`button[onclick="nextHint('${group}')"]`);
+              if (btn) btn.disabled = true;
+            }
+          }
+        }
+
+
+        let lastTouch = 0;
+        document.addEventListener('touchend', function(e) {
+          const now = new Date().getTime();
+          if (now - lastTouch <= 300) {
+            e.preventDefault(); // block double-tap zoom
+          }
+          lastTouch = now;
+        }, { passive: false });
+
+        window.addEventListener('click', () => {
+          const audio = document.getElementById('ambientAudio');
+          if (audio.paused) {
+            audio.play().catch(() => {});
+          }
+        }, { once: true });
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+body, html {
+  margin: 0;
+  font-family: sans-serif;
+}
+
+.bg {
+  background-image: url('assets/panorama.png');
+  background-size: cover;
+  min-height: 100vh;
+  padding: 2em;
+  color: #fff;
+  backdrop-filter: brightness(0.9);
+}
+
+button {
+  display: inline-block;
+  margin: 0.5em 0.5em 1em 0;
+  padding: 0.5em 1em;
+  font-size: 1em;
+  cursor: pointer;
+}
+
+.riddle {
+  margin-top: 2em;
+  background: rgba(0,0,0,0.5);
+  padding: 1em;
+  border-radius: 10px;
+}
+
+.hint {
+  display: none;
+  margin: 0.3em 0;
+}

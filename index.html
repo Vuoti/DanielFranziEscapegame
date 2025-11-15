@@ -407,7 +407,7 @@
 
   <script>
     const ambientAudio = document.getElementById('ambientAudio');
-    ambientAudio.volume = 0.05;
+    ambientAudio.volume = 0.15;
 
     const muteBtn = document.getElementById('muteBtn');
     const eqIcon = document.getElementById('eqIcon');
@@ -442,13 +442,22 @@
           const i = ++currentHintIndex[group];
           const hint = document.getElementById(`${group}_${i}`);
 
-          if (hint) {
-            hint.style.display = 'block';
-            const next = document.getElementById(`${group}_${i + 1}`);
-            if (!next) {
-              const btn = document.querySelector(`button[onclick="nextHint('${group}')"]`);
-              if (btn) btn.disabled = true;
-            }
+          if (!hint) return;
+
+          hint.style.display = 'block';
+
+          const btn      = document.querySelector(`button[onclick="nextHint('${group}')"]`);
+          const next     = document.getElementById(`${group}_${i + 1}`);
+          const nextNext = document.getElementById(`${group}_${i + 2}`);
+
+          if (!btn) return;
+
+          if (next) {
+            // wenn danach nur noch ein Hinweis kommt → "Lösung anzeigen"
+            if (!nextNext) btn.textContent = 'Lösung anzeigen';
+          } else {
+            // keine weiteren Hinweise → Button deaktivieren
+            btn.disabled = true;
           }
         }
 
